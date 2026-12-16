@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solano Heat — Open World</title>
+  <meta name="description" content="Solano Heat: an open-world crime and driving game set in the sun-soaked city of Port Solano. Runs in your browser.">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- Loading -->
+  <div id="loading">
+    <div class="logo"><span>SOLANO</span><span class="heat">HEAT</span></div>
+    <div class="loadbar"><div id="load-fill"></div></div>
+    <div id="load-text">Loading...</div>
+  </div>
+
+  <!-- Title menu -->
+  <div id="menu" class="hidden">
+    <div class="menu-inner">
+      <div class="logo big"><span>SOLANO</span><span class="heat">HEAT</span></div>
+      <div class="tagline">Port Solano · Sun, sin &amp; second chances</div>
+      <div class="buttons">
+        <button id="btn-continue">Continue</button>
+        <button id="btn-new">New Game</button>
+        <button data-open="panel-controls">Controls</button>
+        <button data-open="panel-settings">Settings</button>
+      </div>
+      <div class="footer">An original open-world game made with three.js · Everything is generated in code</div>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pause" class="hidden">
+    <div class="menu-inner">
+      <div class="logo"><span>PAUSED</span></div>
+      <div id="pause-stats"></div>
+      <div class="buttons">
+        <button id="btn-resume">Resume</button>
+        <button id="btn-save">Save game</button>
+        <button data-open="panel-controls">Controls</button>
+        <button data-open="panel-settings">Settings</button>
+        <button id="btn-quit">Quit to title</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panels -->
+  <div id="panel-controls" class="panel hidden">
+    <h2>Controls</h2>
+    <div class="cols">
+      <div>
+        <h3>On foot</h3>
+        <p><kbd>W A S D</kbd> move</p>
+        <p><kbd>Mouse</kbd> look</p>
+        <p><kbd>Shift</kbd> sprint · <kbd>Space</kbd> jump</p>
+        <p><kbd>Right mouse</kbd> aim · <kbd>Left mouse</kbd> shoot / punch</p>
+        <p><kbd>1</kbd>–<kbd>5</kbd> / <kbd>Wheel</kbd> weapons · <kbd>R</kbd> reload</p>
+        <p><kbd>G</kbd> throw grenade</p>
+        <p><kbd>F</kbd> enter / carjack vehicle</p>
+        <p><kbd>E</kbd> use (shops, safehouse)</p>
+      </div>
+      <div>
+        <h3>Driving</h3>
+        <p><kbd>W</kbd> gas · <kbd>S</kbd> brake / reverse</p>
+        <p><kbd>A D</kbd> steer · <kbd>Space</kbd> handbrake (drift)</p>
+        <p><kbd>H</kbd> horn · <kbd>Q</kbd> radio station</p>
+        <p><kbd>E</kbd> siren (police cars)</p>
+        <p><kbd>Right + Left mouse</kbd> drive-by</p>
+        <p><kbd>F</kbd> exit (bail out at speed)</p>
+        <h3>General</h3>
+        <p><kbd>M</kbd> map (click to set a GPS waypoint)</p>
+        <p><kbd>V</kbd> camera distance · <kbd>Esc</kbd> pause</p>
+      </div>
+    </div>
+    <button data-close>Back</button>
+  </div>
+
+  <div id="panel-settings" class="panel hidden">
+    <h2>Settings</h2>
+    <label>Graphics quality
+      <select id="set-quality"><option value="low">Low (laptops)</option><option value="medium">Medium</option><option value="high">High</option></select>
+    </label>
+    <div id="quality-note" class="note"></div>
+    <label>Mouse sensitivity <input id="set-sens" type="range" min="0.3" max="3" step="0.1"></label>
+    <label class="row"><input id="set-invert" type="checkbox"> Invert mouse Y</label>
+    <label>Master volume <input id="set-master" type="range" min="0" max="1" step="0.05"></label>
+    <label>Radio volume <input id="set-music" type="range" min="0" max="1" step="0.05"></label>
+    <label>Effects volume <input id="set-sfx" type="range" min="0" max="1" step="0.05"></label>
+    <button data-close>Back</button>
+  </div>
+
+  <!-- Shop -->
+  <div id="shop" class="hidden">
+    <div class="shop-inner">
+      <h2>IRON PELICAN ARMS</h2>
+      <div class="shop-money">Cash: <b id="shop-money"></b></div>
+      <div id="shop-list"></div>
+      <button id="shop-close">Leave (Esc)</button>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="radar">
+      <canvas id="minimap" width="220" height="220"></canvas>
+      <div class="bars"><div class="bar hp"><div id="hp-fill"></div></div><div class="bar ar"><div id="ar-fill"></div></div></div>
+    </div>
+    <div id="topright">
+      <div id="clock">17:30</div>
+      <div id="stars"></div>
+      <div id="money">$0</div>
+      <div class="weapon"><div id="weapon-name">Fists</div><div id="ammo"></div></div>
+    </div>
+    <div id="help"></div>
+    <div id="timer"></div>
+    <div id="notifs"></div>
+    <div id="area"></div>
+    <div id="carname"></div>
+    <div id="carhud"><div id="speed">0<small>km/h</small></div><div class="dmgbar"><div></div></div></div>
+    <div id="radio"></div>
+    <div id="objective"></div>
+    <div id="dialogue"></div>
+    <div id="progress"><div id="progress-label"></div><div class="pbar"><div id="progress-fill"></div></div></div>
+    <div id="crosshair"></div>
+    <div id="hitmarker"></div>
+    <div id="hurt"></div>
+    <div id="bigmsg"><div id="bigmsg-title"></div><div id="bigmsg-sub"></div></div>
+    <div id="fullmap"><canvas id="mapcanvas"></canvas><div class="maphint">Click to set a waypoint · Right-click to clear · M to close</div></div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
